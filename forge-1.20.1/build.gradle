@@ -1,0 +1,50 @@
+plugins {
+    id 'maven-publish'
+    // ForgeGradle para Forge 1.20.1 - versao a conferir no MDK do Forge 1.20.1 (ex: 5.1.x)
+    id 'net.minecraftforge.gradle' version '5.1.+'
+}
+
+group = 'com.gasharaujo'
+archivesBaseName = 'gashscompactmultiblocks'
+version = '1.0.0'
+
+minecraft {
+    version = '1.20.1-47.2.0' // ajustar conforme MDK Forge 1.20.1
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'mixin.env.remapRefMap', 'true'
+        }
+        server {
+            workingDirectory project.file('run')
+        }
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.2.0' // ajustar
+
+    // Integracoes opcionais - SEM versao maxima (apenas minecraft tem versao fixa)
+    // modImplementation 'mezz.jei:jei-1.20.1:...'
+    // modImplementation 'emi:emi:...'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filteringCharset 'UTF-8'
+    from(MetaInf.services) {
+        into 'META-INF/services'
+    }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) } // Forge 1.20.1 = Java 17
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes 'Implementation-Title': 'Gash\'s Compact Multiblocks',
+                   'Implementation-Version': project.version,
+                   'Implementation-Vendor': 'Gasharaujo'
+    }
+}

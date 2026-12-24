@@ -1,0 +1,14 @@
+{
+  "type": "gashscompactmultiblocks:compact_sandbox",
+  "inputs": [
+    {"id": "minecraft:iron_ingot", "count": 1, "inputFace": 0},
+    {"id": "minecraft:redstone", "count": 1, "inputFace": 0},
+    {"id": "minecraft:ender_pearl", "count": 1, "inputFace": 0}
+  ],
+  "outputs": [
+    {"id": "minecraft:iron_ingot", "count": 1, "outputFace": 1}
+  ],
+  "averageTicks": 100,
+  "energyCost": 1000,
+  "description": "Receita exemplo do Compact Sandbox (data-driven). Ajustar via datapack/addon."
+}

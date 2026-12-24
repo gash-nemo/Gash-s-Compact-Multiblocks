@@ -1,0 +1,43 @@
+modLoader="javafml"
+loaderVersion="[21,)"
+issueTrackerURL="https://github.com/gash-nemo/Gash's Compact Multiblocks/issues"
+license="All Rights Reserved"
+
+[[mods]]
+modId="gashscompactmultiblocks"
+version="1.0.0"
+displayName="Gash's Compact Multiblocks"
+description='''
+Mod de multiblocos compactos com simulacao de receitas, dimensoes Sandbox e Simulation, energia FE, fluidos e integracao opcional com JEI/EMI.
+'''
+author='Gasharaujo'
+
+[[dependencies.gashscompactmultiblocks]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21.1)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.gashscompactmultiblocks]]
+    modId="neoforge"
+    mandatory=true
+    versionRange="[21,)"
+    ordering="NONE"
+    side="BOTH"
+
+# Integracao JEI (opcional - nao definida versao maxima)
+[[dependencies.gashscompactmultiblocks]]
+    modId="jei"
+    mandatory=false
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"
+
+# Integracao EMI (opcional - nao definida versao maxima)
+[[dependencies.gashscompactmultiblocks]]
+    modId="emi"
+    mandatory=false
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"

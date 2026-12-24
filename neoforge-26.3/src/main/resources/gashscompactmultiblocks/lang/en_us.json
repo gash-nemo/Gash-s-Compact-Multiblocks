@@ -1,0 +1,20 @@
+{
+  "itemGroup.gashscompactmultiblocks": "Gash's Compact Multiblocks",
+  "block.gashscompactmultiblocks.compact_sandbox": "Compact Sandbox",
+  "item.gashscompactmultiblocks.compact_sandbox": "Compact Sandbox",
+  "gui.gashscompactmultiblocks.compact_sandbox.title": "Compact Sandbox",
+  "gui.gashscompactmultiblocks.tab.principal": "Principal",
+  "gui.gashscompactmultiblocks.tab.funcional": "Funcional",
+  "gui.gashscompactmultiblocks.tab.receitas": "Receitas",
+  "gui.gashscompactmultiblocks.face.items": "Itens",
+  "gui.gashscompactmultiblocks.face.fluidos": "Fluidos",
+  "gui.gashscompactmultiblocks.face.energia": "Energia FE",
+  "gui.gashscompactmultiblocks.receita.entrada": "Entrada",
+  "gui.gashscompactmultiblocks.receita.saida": "Saida",
+  "gui.gashscompactmultiblocks.receita.salvar": "Salvar",
+  "gui.gashscompactmultiblocks.simulacao.titulo": "Simulacao (Simulation)",
+  "gui.gashscompactmultiblocks.simulacao.em_andamento": "Simulando...",
+  "gui.gashscompactmultiblocks.simulacao.concluida": "Simulacao concluida",
+  "config.gashscompactmultiblocks.blocked_blocks": "Blocos proibidos no Compact Sandbox",
+  "config.gashscompactmultiblocks.simulation_count": "Quantidade de simulacoes para validar"
+}

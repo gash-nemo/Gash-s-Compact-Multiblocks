@@ -1,0 +1,21 @@
+# Git ignore - Gash's Compact Multiblocks
+build/
+out/
+run/
+*.jar
+*.log
+*.iml
+.idea/
+.gradle/
+out.properties
+.classpath
+.project
+.settings/
+bin/
+src/generated/
+sources/
+changelog.txt
+
+# Provas (manter prints/gifs, ignorar arquivos temporarios de capturado)
+provas/*.tmp
+provas/*.part
