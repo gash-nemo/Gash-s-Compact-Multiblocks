@@ -21,7 +21,8 @@ public class SandboxCapabilities {
         });
     }
 
+    @SuppressWarnings("unchecked")
     public static <T> T getCap(BlockEntity be, Capability<T> cap, Direction side) {
-        return be.getCapability(cap, side).orElse(null);
+        return (T) be.getCapability(cap, side).orElse(null);
     }
 }

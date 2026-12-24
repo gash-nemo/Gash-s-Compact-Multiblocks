@@ -1,6 +1,5 @@
 package com.gasharaujo.gashscompactmultiblocks.capability;
 
-import com.gasharaujo.gashscompactmultiblocks.GashsCompactMultiblocks;
 import com.gasharaujo.gashscompactmultiblocks.common.config.ModConfig;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +9,6 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidHandler;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
 /**
@@ -26,19 +24,9 @@ public class FaceData {
 
     public FaceData(Direction direction) {
         this.direction = direction;
-        this.items = new ItemStackHandler(ModConfig.INSTANCE.faceItemSlots) {
-            @Override
-            protected void onContentsChanged(int slot) {
-                // notificacao de mudanca tratada pelo BlockEntity
-            }
-        };
+        this.items = new ItemStackHandler(ModConfig.INSTANCE.faceItemSlots);
         int bucketCapacity = FluidType.BUCKET_VOLUME * ModConfig.INSTANCE.faceFluidBuckets;
-        this.fluids = new FluidHandler(bucketCapacity) {
-            @Override
-            protected void onContentsChanged() {
-                // notificacao de mudanca tratada pelo BlockEntity
-            }
-        };
+        this.fluids = new FluidHandler(bucketCapacity);
         this.energy = new EnergyStorage(ModConfig.INSTANCE.faceEnergyCapacity);
     }
 

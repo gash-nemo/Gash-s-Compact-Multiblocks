@@ -43,7 +43,6 @@ public class GashsCompactMultiblocks {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        // Inicializacao comum (rede, pacotes, registros tardios)
         com.gasharaujo.gashscompactmultiblocks.ModNetwork.init();
     }
 

@@ -1,14 +1,12 @@
 package com.gasharaujo.gashscompactmultiblocks;
 
 import com.gasharaujo.gashscompactmultiblocks.block.entity.CompactSandboxBlockEntity;
+import com.gasharaujo.gashscompactmultiblocks.menu.CompactSandboxMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.bus.api.IEventBus;
@@ -27,17 +25,17 @@ public class ModMenuTypes {
             BlockEntityType.Builder.of(CompactSandboxBlockEntity::new,
                 com.gasharaujo.gashscompactmultiblocks.ModBlocks.COMPACT_SANDBOX.get()).build(null));
 
-    // NOTA: o factory do Menu deve receber o BlockPos do buffer de dados (extraData)
-    // ao abrir via player.openMenu(menuType, pos). Ajustar ao MDK do NeoForge.
-    public static final DeferredHolder<MenuType<?>, MenuType<com.gasharaujo.gashscompactmultiblocks.menu.CompactSandboxMenu>> COMPACT_SANDBOX_MENU =
+    public static final DeferredHolder<MenuType<?>, MenuType<CompactSandboxMenu>> COMPACT_SANDBOX_MENU =
         MENUS.register("compact_sandbox", () -> new MenuType<>((id, inv, data) -> {
-            net.minecraft.core.BlockPos pos = data.readBlockPos();
-            net.minecraft.world.level.block.entity.BlockEntity be =
-                ((net.minecraft.world.level.Level) inv.player.level()).getBlockEntity(pos);
-            if (be instanceof CompactSandboxBlockEntity) {
-                return new com.gasharaujo.gashscompactmultiblocks.menu.CompactSandboxMenu(id, inv, (CompactSandboxBlockEntity) be);
+            if (data != null) {
+                BlockPos pos = data.readBlockPos();
+                net.minecraft.world.level.Level level = inv.player.level();
+                net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+                if (be instanceof CompactSandboxBlockEntity) {
+                    return new CompactSandboxMenu(id, inv, (CompactSandboxBlockEntity) be);
+                }
             }
-            return new com.gasharaujo.gashscompactmultiblocks.menu.CompactSandboxMenu(id, inv, null);
+            return new CompactSandboxMenu(id, inv, null);
         }, null));
 
     public static void register(IEventBus eventBus) {

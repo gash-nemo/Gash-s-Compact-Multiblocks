@@ -2,9 +2,6 @@ package com.gasharaujo.gashscompactmultiblocks.recipe;
 
 import com.gasharaujo.gashscompactmultiblocks.common.recipe.RecipeProjection;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -52,7 +49,7 @@ public class CompactSandboxRecipe implements Recipe<net.minecraft.world.inventor
     public boolean matches(net.minecraft.world.inventory.AbstractContainerMenu inv, Level level) { return true; }
 
     @Override
-    public net.minecraft.world.item.ItemStack assemble(net.minecraft.world.inventory.AbstractContainerMenu inv, net.minecraft.core.HolderLookup.Provider p) { return ItemStack.EMPTY; }
+    public ItemStack assemble(net.minecraft.world.inventory.AbstractContainerMenu inv, net.minecraft.core.HolderLookup.Provider p) { return ItemStack.EMPTY; }
 
     @Override
     public boolean canCraftInDimensions(int width, int height) { return true; }

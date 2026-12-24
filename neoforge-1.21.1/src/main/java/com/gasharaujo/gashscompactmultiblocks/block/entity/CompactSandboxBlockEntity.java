@@ -1,11 +1,12 @@
 package com.gasharaujo.gashscompactmultiblocks.block.entity;
 
 import com.gasharaujo.gashscompactmultiblocks.GashsCompactMultiblocks;
+import com.gasharaujo.gashscompactmultiblocks.ModMenuTypes;
+import com.gasharaujo.gashscompactmultiblocks.block.CompactSandboxBlock;
+import com.gasharaujo.gashscompactmultiblocks.capability.FaceData;
 import com.gasharaujo.gashscompactmultiblocks.common.config.ModConfig;
 import com.gasharaujo.gashscompactmultiblocks.common.recipe.RecipeProjection;
 import com.gasharaujo.gashscompactmultiblocks.common.simulation.SimulationLogic;
-import com.gasharaujo.gashscompactmultiblocks.capability.FaceData;
-import com.gasharaujo.gashscompactmultiblocks.capability.SandboxCapabilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -23,18 +24,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.savedData.SavedData;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import net.neoforged.neoforge.energy.EnergyStorage;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidHandler;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.common.util.LazyOptional;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -43,7 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * BlockEntity do Compact Sandbox.
  * Gerencia:
  *  - Inventario principal (54 slots) compartilhado bloco <-> Sandbox.
- *  - Dados por face (6 faces): itens (9 slots), fluidos (16 baldes), energia (100k FE).
+ *  - Dados por face (6 faces): itens (9 slots), fluidos (16 baldes),
+ *    e bateria de energia (100k FE).
  *  - Grade de projecoes de receitas (3x3 scrollavel, ate 15 slots).
  *  - Simulacao na dimencao Simulation.
  */
@@ -57,6 +58,11 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
         @Override public int getCount() { return 0; }
     };
 
+    // Capacidades lazy por face (expostas para tubos/cabos de outras mods)
+    private final LazyOptional<IItemHandler>[] itemCaps = new LazyOptional[6];
+    private final LazyOptional<IFluidHandler>[] fluidCaps = new LazyOptional[6];
+    private final LazyOptional<IEnergyStorage>[] energyCaps = new LazyOptional[6];
+
     // Estado de simulacao
     private boolean simulating = false;
     private int simulationTicks = 0;
@@ -64,9 +70,16 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
     private SimulationLogic.SimulationSession session;
 
     public CompactSandboxBlockEntity(BlockPos pos, BlockState state) {
-        super(ModMenuTypes.BLOCK_ENTITY_TYPE.get());
+        super(ModMenuTypes.COMPACT_SANDBOX_BE.get());
         for (Direction dir : Direction.values()) {
             faceData.put(dir, new FaceData(dir));
+        }
+        for (int i = 0; i < 6; i++) {
+            final int idx = i;
+            final Direction dir = Direction.values()[i];
+            itemCaps[i] = LazyOptional.of(() -> faceData.get(dir).items());
+            fluidCaps[i] = LazyOptional.of(() -> faceData.get(dir).fluids());
+            energyCaps[i] = LazyOptional.of(() -> faceData.get(dir).energy());
         }
     }
 
@@ -79,10 +92,6 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
         return new com.gasharaujo.gashscompactmultiblocks.menu.CompactSandboxMenu(id, playerInventory, this);
-    }
-
-    public MenuType<?> getMenuType() {
-        return ModMenuTypes.BLOCK_ENTITY_TYPE.get();
     }
 
     /* ---------- Container (inventario principal 54 slots) ---------- */
@@ -171,24 +180,38 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
         if (session.isFinished()) {
             simulating = false;
             SimulationLogic.SimulationReport report = session.buildReport();
-            // Persistir resultado (data-driven)
-            com.gasharaujo.gashscompactmultiblocks.GashsCompactMultiblocks.info("Simulacao concluida: taxa de sucesso " + report.successRate() + "%");
+            GashsCompactMultiblocks.info("Simulacao concluida: taxa de sucesso " + report.successRate() + "%");
             session = null;
         }
     }
     public int getSimulationTicks() { return simulationTicks; }
     public long getSimulationFeConsumed() { return simulationFeConsumed; }
 
+    /* ---------- Capacidades (neoforge attach) ---------- */
+    @Override
+    public <T> LazyOptional<T> getCapability(net.neoforged.neoforge.capabilities.Capability<T> cap, net.minecraft.core.Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            int idx = side == null ? 0 : side.get3DDataValue();
+            if (idx >= 0 && idx < 6) return (LazyOptional<T>) itemCaps[idx];
+        } else if (cap == ForgeCapabilities.FLUID_HANDLER) {
+            int idx = side == null ? 0 : side.get3DDataValue();
+            if (idx >= 0 && idx < 6) return (LazyOptional<T>) fluidCaps[idx];
+        } else if (cap == ForgeCapabilities.ENERGY) {
+            int idx = side == null ? 0 : side.get3DDataValue();
+            if (idx >= 0 && idx < 6) return (LazyOptional<T>) energyCaps[idx];
+        }
+        return super.getCapability(cap, side);
+    }
+
     /* ---------- NBT ---------- */
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.saveAdditional(tag, lookup);
-        tag.put("MainInventory", net.minecraft.world.inventory.toNbt(lookup, mainInventory));
-        // faces
+        tag.put("MainInventory", net.minecraft.world.inventory.ContainerHelper.saveAllItems(lookup, tag, mainInventory));
         CompoundTag faces = new CompoundTag();
         for (Map.Entry<Direction, FaceData> e : faceData.entrySet()) {
             CompoundTag ft = new CompoundTag();
-            ft.put("Items", net.minecraft.world.inventory.toNbt(lookup, e.getValue().items().getStacks()));
+            ft.put("Items", net.minecraft.world.inventory.ContainerHelper.saveAllItems(lookup, ft, e.getValue().items().getStacks()));
             ft.putInt("Energy", (int) e.getValue().energy().getEnergyStored());
             faces.put(e.getKey().getName(), ft);
         }
@@ -202,7 +225,7 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag, lookup);
         if (tag.contains("MainInventory")) {
-            net.minecraft.world.inventory.fromNbt(lookup, tag.getList("MainInventory", 10), mainInventory);
+            net.minecraft.world.inventory.ContainerHelper.loadAllItems(lookup, tag.getList("MainInventory", 10), mainInventory);
         }
         if (tag.contains("Faces")) {
             CompoundTag faces = tag.getCompound("Faces");
@@ -212,8 +235,8 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
                 CompoundTag ft = faces.getCompound(dirName);
                 FaceData fd = faceData.get(dir);
                 if (ft.contains("Items")) {
-                    var stacks = net.minecraft.world.inventory.fromNbt(lookup, ft.getList("Items", 10));
-                    for (int i=0;i<stacks.size() && i<fd.items().getSlots();i++) fd.items().setStackInSlot(i, stacks.get(i));
+                    List<ItemStack> stacks = net.minecraft.world.inventory.ContainerHelper.loadAllItems(lookup, ft.getList("Items", 10));
+                    for (int i = 0; i < stacks.size() && i < fd.items().getSlots(); i++) fd.items().setStackInSlot(i, stacks.get(i));
                 }
                 if (ft.contains("Energy")) fd.energy().setEnergy(ft.getInt("Energy"));
             }
@@ -222,8 +245,4 @@ public class CompactSandboxBlockEntity extends BlockEntity implements MenuProvid
         simulationTicks = tag.getInt("SimTicks");
         simulationFeConsumed = tag.getLong("SimFe");
     }
-
-    /* ---------- Capacidades (neoforge attach) ---------- */
-    @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider p) { loadAdditional(tag, p); }
 }

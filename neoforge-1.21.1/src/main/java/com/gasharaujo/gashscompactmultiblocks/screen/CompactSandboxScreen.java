@@ -8,8 +8,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 /**
  * Tela da GUI do Compact Sandbox (3 abas).
@@ -41,7 +39,6 @@ public class CompactSandboxScreen extends AbstractContainerScreen<CompactSandbox
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1, 1, 1, 1);
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
         graphics.blit(BACKGROUND, x, y, 0, 0, imageWidth, imageHeight);
@@ -73,8 +70,9 @@ public class CompactSandboxScreen extends AbstractContainerScreen<CompactSandbox
     }
 
     public static void openSandbox(Player player, net.minecraft.core.BlockPos pos) {
-        // Abre a dimencao/chunk Sandbox (client-side) - placeholder de abertura de GUI
-        player.openMenu(((com.gasharaujo.gashscompactmultiblocks.block.entity.CompactSandboxBlockEntity)
-            player.level().getBlockEntity(pos)).getMenuType(), pos);
+        net.minecraft.world.level.block.entity.BlockEntity be = player.level().getBlockEntity(pos);
+        if (be instanceof com.gasharaujo.gashscompactmultiblocks.block.entity.CompactSandboxBlockEntity) {
+            player.openMenu(((com.gasharaujo.gashscompactmultiblocks.block.entity.CompactSandboxBlockEntity) be).getMenuType(), pos);
+        }
     }
 }
