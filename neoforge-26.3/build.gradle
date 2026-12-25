@@ -1,50 +1,10 @@
 plugins {
-    id 'maven-publish'
-    // NeoForge Gradle para MC 1.21.5 (NeoForge 26.3) - versao a conferir no MDK
-    id 'net.neoforged.gradle' version '6.0.x'
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
-group = 'com.gasharaujo'
-archivesBaseName = 'gashscompactmultiblocks'
-version = '1.0.0'
+apply from: '../shared.gradle'
 
-minecraft {
-    version = '1.21.5-26.3' // ajustar conforme MDK NeoForge 26.3
-    runs {
-        client {
-            workingDirectory project.file('run')
-            property 'mixin.env.remapRefMap', 'true'
-        }
-        server {
-            workingDirectory project.file('run')
-        }
-    }
-}
-
-dependencies {
-    minecraft 'net.neoforged:neoforge:1.21.5-26.3' // ajustar
-
-    // Integracoes opcionais - SEM versao maxima
-    // modImplementation 'mezz.jei:jei-1.21.5:...'
-    // modImplementation 'emi:emi:...'
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filteringCharset 'UTF-8'
-    from(MetaInf.services) {
-        into 'META-INF/services'
-    }
-}
-
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) } // NeoForge 26.x = Java 21
-}
-
-tasks.named('jar') {
-    manifest {
-        attributes 'Implementation-Title': 'Gash\'s Compact Multiblocks',
-                   'Implementation-Version': project.version,
-                   'Implementation-Vendor': 'Gasharaujo'
-    }
+neoForge {
+    version = loader_version
 }

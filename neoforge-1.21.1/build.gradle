@@ -1,53 +1,10 @@
 plugins {
-    id 'maven-publish'
-    // Net.neoforged.gradle - versao a conferir no MDK do NeoForge 1.21.1.
-    // Exemplo tipico: id 'net.neoforged.gradle' version '6.0.x'
-    id 'net.neoforged.gradle' version '6.0.137'
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.143'
 }
 
-group = 'com.gasharaujo'
-archivesBaseName = 'gashscompactmultiblocks'
-version = '1.0.0'
+apply from: '../shared.gradle'
 
-minecraft {
-    version = '1.21.1-21.0.1-beta' // ajustar conforme o MDK baixado (versao NeoForge)
-    runs {
-        client {
-            workingDirectory project.file('run')
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemapped', 'true'
-            property 'mixin.env.remapRefMap', 'true'
-        }
-        server {
-            workingDirectory project.file('run')
-        }
-    }
-}
-
-dependencies {
-    minecraft 'net.neoforged:neoforge:1.21.1-21.0.1-beta' // ajustar
-
-    // Integracoes opcionais - nao forcar versao maxima, apenas o minecraft
-    // modImplementation 'mezz.jei:jei-1.21.1:...'
-    // modImplementation 'emi:emi:...'
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filteringCharset 'UTF-8'
-    from(MetaInf.services) {
-        into 'META-INF/services'
-    }
-}
-
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
-}
-
-tasks.named('jar') {
-    manifest {
-        attributes 'Implementation-Title': 'Gash\'s Compact Multiblocks',
-                   'Implementation-Version': project.version,
-                   'Implementation-Vendor': 'Gasharaujo'
-    }
+neoForge {
+    version = loader_version
 }

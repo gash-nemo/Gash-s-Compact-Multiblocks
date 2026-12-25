@@ -1,1 +1,12 @@
-rootProject.name = 'gashscompactmultiblocks'
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+}
+
+include 'neoforge-1.21.1'
+include 'forge-1.20.1'
+include 'neoforge-26.1.2'
+include 'neoforge-26.3'
