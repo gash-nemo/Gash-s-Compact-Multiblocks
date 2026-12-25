@@ -14,6 +14,10 @@ public class GashsCompactMultiblocks {
 
     public GashsCompactMultiblocks() {
         IEventBus modEventBus = NeoForge.EVENT_BUS;
+
+        com.gasharaujo.gashscompactmultiblocks.ModBlocks.BLOCKS.register(modEventBus);
+        com.gasharaujo.gashscompactmultiblocks.ModItems.ITEMS.register(modEventBus);
+
         LOGGER.info("{} v{} carregado (autor: {})", NAME, VERSION, AUTHOR);
     }
 
