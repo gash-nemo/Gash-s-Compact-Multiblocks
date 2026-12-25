@@ -16,6 +16,10 @@ src/generated/
 sources/
 changelog.txt
 
+# Logs do Gradle/Minecraft
+*.log.gz
+logs/
+
 # Provas (manter prints/gifs, ignorar arquivos temporarios de capturado)
 provas/*.tmp
 provas/*.part
