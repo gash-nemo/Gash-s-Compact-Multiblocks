@@ -8,3 +8,65 @@ apply from: '../shared.gradle'
 neoForge {
     version = loader_version
 }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'mixin.env.remapRefMap', 'true'
+    systemProperty 'mixin.env.refMapRemapped', 'true'
+}
+
+// Tarefas de execução do Minecraft para testes automatizados
+def gameDir = project.file('run').absolutePath
+
+tasks.register('runClient', JavaExec) {
+    dependsOn compileJava, processResources
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'net.minecraft.client.main.Main'
+    args = [
+        '--accessToken', 'test-token',
+        '--version', '1.21.1',
+        '--userType', 'legacy',
+        '--uuid', '00000000-0000-0000-0000-000000000000',
+        '--userProperties', '{}',
+        '--gameDir', gameDir
+    ]
+    systemProperty 'mixin.env.remapRefMap', 'true'
+    systemProperty 'mixin.env.refMapRemapped', 'true'
+    jvmArgs = ['-Xmx2G']
+}
+
+tasks.register('runServer', JavaExec) {
+    dependsOn compileJava, processResources
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'net.neoforged.fml.loading.FMLServerStarter'
+    args = ['--nogui']
+    jvmArgs = ['-Xmx2G']
+}
+
+tasks.register('runClientWithMods', JavaExec) {
+    dependsOn jar
+    classpath = files(jar.archiveFile.get()) + configurations.runtimeClasspath
+    mainClass = 'net.minecraft.client.main.Main'
+    args = [
+        '--accessToken', 'test-token',
+        '--version', '1.21.1',
+        '--userType', 'legacy',
+        '--uuid', '00000000-0000-0000-0000-000000000000',
+        '--userProperties', '{}',
+        '--gameDir', gameDir
+    ]
+    systemProperty 'mixin.env.remapRefMap', 'true'
+    systemProperty 'mixin.env.refMapRemapped', 'true'
+    jvmArgs = ['-Xmx2G']
+}
+
+// Exclui classes de teste do pacote .test. do JAR de produção
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'com/gasharaujo/gashscompactmultiblocks/test/**'
+}

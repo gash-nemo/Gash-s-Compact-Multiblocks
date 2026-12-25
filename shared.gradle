@@ -17,3 +17,12 @@ processResources {
     inputs.property('mod_version', project.version)
     filesMatching('META-INF/*.toml') { expand(mod_version: project.version) }
 }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation sourceSets.main.output
+}
