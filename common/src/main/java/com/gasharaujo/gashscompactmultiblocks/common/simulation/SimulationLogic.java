@@ -1,17 +1,9 @@
 package com.gasharaujo.gashscompactmultiblocks.common.simulation;
 
 import com.gasharaujo.gashscompactmultiblocks.common.config.ModConfig;
-import com.gasharaujo.gashscompactmultiblocks.common.recipe.RecipeProjection;
 
 import java.util.*;
 
-/**
- * Logica de simulacao de receitas.
- * Executa na dimencao "Simulation" (emulada).
- * - Carrega a bateria FE criativa por 5s antes de começar a contabilizar gasto.
- * - Roda ate N simulacoes (configuravel), valida se os outputs batem com o registrado.
- * - Calcula o tempo medio por receita e salva para uso na maquina real.
- */
 public class SimulationLogic {
     private final ModConfig cfg = ModConfig.INSTANCE;
 

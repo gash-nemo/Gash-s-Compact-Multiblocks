@@ -1,5 +1,5 @@
 def sharedProperties = new Properties()
-rootProject.file('../version.properties').withInputStream { sharedProperties.load(it) }
+rootProject.file('version.properties').withInputStream { sharedProperties.load(it) }
 version = sharedProperties.getProperty('mod_version')
 group = 'com.gasharaujo'
 base.archivesName = "gashscompactmultiblocks-${project.name}"

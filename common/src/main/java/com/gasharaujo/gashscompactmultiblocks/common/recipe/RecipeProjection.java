@@ -1,10 +1,5 @@
 package com.gasharaujo.gashscompactmultiblocks.common.recipe;
 
-/**
- * Projecao/filtro de receita (slot da grade 3x3).
- * Aceita itens e fluidos. A face de entrada/saida eh configuravel.
- * Default: tudo entra por cima (face cima) e sai por baixo (face baixo).
- */
 public class RecipeProjection {
     public static final int FACE_TOP = 0;
     public static final int FACE_BOTTOM = 1;
@@ -13,17 +8,16 @@ public class RecipeProjection {
     public static final int FACE_WEST = 4;
     public static final int FACE_EAST = 5;
 
-    private String id; // id da projecao / receita
+    private String id;
     private boolean isFluid;
-    private String itemId;   // se item
-    private String fluidId;  // se fluido
+    private String itemId;
+    private String fluidId;
     private int count;
     private int inputFace = FACE_TOP;
     private int outputFace = FACE_BOTTOM;
-    private boolean input = true;  // true = entra, false = sai
+    private boolean input = true;
 
     public RecipeProjection() {}
-
     public RecipeProjection(String id, boolean isFluid, String itemId, String fluidId, int count) {
         this.id = id;
         this.isFluid = isFluid;
@@ -49,7 +43,6 @@ public class RecipeProjection {
     public boolean isInput() { return input; }
     public void setInput(boolean input) { this.input = input; }
 
-    /** Botao direito no item/fluido altera a face de entrada/saida. Cicla as 6 faces. */
     public void cycleFace() {
         if (input) {
             inputFace = (inputFace + 1) % 6;
